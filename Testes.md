@@ -1,5 +1,7 @@
 ## Teste de carga de cidades
 
+Usando poligonos brasileiros... Antes de testar com lotes, testando as próprias cidades, pois o erro em áreas e perímetros seria logo destacado. Usando arquivos GeoJSON de simplificação média, já coletados do OSM, disponíveis em <br/>http://datasets.ok.org.br/city-codes ([exemplo de Sampa](https://github.com/datasets-br/city-codes/blob/master/data/dump_osm/SP/SaoPaulo.geojson)) 
+
 1. Git clone no servidor.. Por exemplo em /opt: `cd /opt/gits; git clone https://github.com/datasets-br/city-codes.git`
 
 2. Conferir se psql adequado e entrar: `psql --version`= 10, por exemplo, `psql  postgres://postgres:postgre@localhost:5432/osm_tests`
