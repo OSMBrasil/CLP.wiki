@@ -14,6 +14,7 @@ Usando poligonos brasileiros... Antes de testar com lotes, testando as próprias
 ```sql 
 CREATE TABLE cidade(id serial, nome text, geom geometry);
  
+CREATE EXTENSION IF NOT EXISTS plpythonu;
 CREATE FUNCTION readfile(p_file text, p_content text) RETURNS text AS $$
   o=open(args[0],"r")
   o.write(args[1])
