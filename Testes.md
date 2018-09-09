@@ -10,7 +10,7 @@
 
 
 ```sql 
-CREATE TABLE g(id serial, geom geometry);
+CREATE TABLE cidade(id serial, nome text, geom geometry);
  
 CREATE FUNCTION readfile(p_file text, p_content text) RETURNS text AS $$
   o=open(args[0],"r")
@@ -19,24 +19,35 @@ CREATE FUNCTION readfile(p_file text, p_content text) RETURNS text AS $$
   return "ok"
 $$ LANGUAGE PLpythonU;
 
-INSERT INTO g(id,geom) VALUES (5,ST_AsText(ST_GeomFromGeoJSON( 
+INSERT INTO cidade(id,nome,geom) VALUES (1,'SP/SaoPaulo',ST_AsText(ST_GeomFromGeoJSON( 
    readfile('/opt/gits/city-codes/data/dump_osm/SP/SaoPaulo.geojson')
 )));
-----
+INSERT INTO cidade(id,nome,geom) VALUES (2,'RS/PortoAlegre',ST_AsText(ST_GeomFromGeoJSON( 
+   readfile('/opt/gits/city-codes/data/dump_osm/RS/PortoAlegre.geojson')
+)));
 
-with sampa as (
-  select st_setSRID(geom,4326) geom_wsg84 , ST_SetSRID(geom,4674) geom_sirgas 
-  from g where id=5
-) 
-  SELECT wsg_area, wsg_area=sir_area eq_area, wsg_per, wsg_per=sir_per eq_per,
-         st_equals( ST_CollectionExtract(geom_wsg84,3) , ST_CollectionExtract(ST_Transform(geom_sirgas,4326),3) )
-  FROM (
-    select *,st_area(geom_wsg84) as wsg_area, st_area(geom_sirgas) sir_area,
-           st_perimeter(geom_wsg84) as wsg_per, st_perimeter(geom_sirgas) sir_per
-    from sampa
-  ) t;
--- deveria dar área de ~1,5km2 chiii
+SELECT id, nome, round(st_area(geom,true)::numeric/(1000.0^2),1) area FROM cidade;
+
+SELECT id, nome, st_area(geom,true) area, 
+ st_area(  ST_Transform(ST_SetSRID(geom,4674),4326),  true)
+FROM cidade;
+
 ```
+Resultados:
 
+ id |      nome      |     st_area      
+----|----------------|------------------
+  1 | SP/SaoPaulo    | 1523.7
+  2 | RS/PortoAlegre |  492.5
 
+SaoPaulo deveria dar área de ~1521 km², POA ~496 km² ... tá dentro pois JSON foi simplificado.
+
+Comparando a conversão forçada para SIRGAS (supondo WSG84=SIRGAS) depois de volta para WSG84:
+
+ id |      nome      |       area       |     st_area      
+----|----------------|------------------|------------------
+  1 | SP/SaoPaulo    | 1523671995.99569 | 1523671995.99584
+  2 | RS/PortoAlegre | 492507031.435683 | 492507031.435801
+
+estragou. O estrago foi aplicado duas vezes, está exagerado.. Cabe agora elaborar um protocolo para calcular o erro.
 
