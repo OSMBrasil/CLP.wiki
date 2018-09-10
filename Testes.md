@@ -1,3 +1,27 @@
+## TESTE SIMPLES
+```sql
+
+WITH bbox_sampa AS (
+  SELECT ST_SetSRID(geom,4326) geom_wgs84, 
+         ST_Transform(ST_SetSRID(geom,4674),4326) geom_sirgas, 
+         ST_Transform(ST_SetSRID(geom,4618),4326) geom_sad69 
+  FROM (
+    SELECT ST_GeomFromText($$
+      POLYGON((-46.8264088 -24.007,-46.8264088 -23.3570001,
+               -46.3650899 -23.3570001,-46.3650899 -24.007,
+               -46.8264088 -24.007
+       ))
+    $$) AS geom
+  ) t
+)
+
+SELECT st_area(geom_wgs84,true) - st_area(geom_sirgas,true) diff_area_sirgas,
+       st_equals( geom_wgs84,geom_sirgas) is_equal_sirgas,
+       st_area(geom_wgs84,true)-st_area(geom_sad69,true) diff_sad69
+FROM bbox_sampa
+;
+```
+
 ## Teste de carga de cidades LIXO
 ((**peraí** que faremos algo mais simples, não precisava fazer carga dos 5570 municípios nem sequer precisa ser um polígono complexo, basta uma reta, circulo ou retângulo))
 
