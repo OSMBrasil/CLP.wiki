@@ -1,4 +1,5 @@
-## Teste de carga de cidades
+## Teste de carga de cidades LIXO
+((**peraí** que faremos algo mais simples, não precisava fazer carga dos 5570 municípios nem sequer precisa ser um polígono complexo, basta uma reta, circulo ou retângulo))
 
 Usando poligonos brasileiros... Antes de testar com lotes, testando as próprias cidades, pois o erro em áreas e perímetros seria logo destacado. Usando arquivos GeoJSON de simplificação média, já coletados do OSM, disponíveis em <br/>http://datasets.ok.org.br/city-codes ([exemplo de Sampa](https://github.com/datasets-br/city-codes/blob/master/data/dump_osm/SP/SaoPaulo.geojson)) 
 
